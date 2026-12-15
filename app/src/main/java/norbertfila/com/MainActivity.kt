@@ -1,12 +1,13 @@
 package norbertfila.com
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import norbertfila.com.calculator.presentation.CalculatorScreen
+import norbertfila.com.home.HomeScreen
 import norbertfila.com.ui.theme.SimpleCalculatorTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +19,15 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             SimpleCalculatorTheme {
-                CalculatorScreen()
+                HomeScreen(
+                    onSelectCalculator = { advanced ->
+                        startActivity(
+                            Intent(this, CalculatorActivity::class.java)
+                                .putExtra(CalculatorActivity.EXTRA_ADVANCED, advanced),
+                        )
+                    },
+                    onClose = { finishAndRemoveTask() },
+                )
             }
         }
     }

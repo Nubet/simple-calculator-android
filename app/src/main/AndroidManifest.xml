@@ -11,6 +11,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SimpleCalculator">
         <activity
+            android:name=".CalculatorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SimpleCalculator" />
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.SimpleCalculator"
