@@ -14,6 +14,7 @@ import kotlin.math.tan
 object Calculator {
     private const val MAX_INPUT_DIGITS = 16
     private val precision = MathContext.DECIMAL64
+    private val scientificPrecision = MathContext(12)
 
     fun reduce(state: CalculatorState, action: CalculatorAction): CalculatorState {
         if (action == CalculatorAction.Clear) return CalculatorState()
@@ -189,7 +190,7 @@ object Calculator {
 
     private fun finiteDecimal(number: Double): BigDecimal {
         if (!number.isFinite()) throw ArithmeticException("Result is not finite")
-        return BigDecimal.valueOf(number).round(precision)
+        return BigDecimal.valueOf(number).round(scientificPrecision)
     }
 
     private fun deleteDigit(state: CalculatorState): CalculatorState {

@@ -135,7 +135,12 @@ private fun CalculatorKey(
         Text(
             label,
             fontSize =
-                if (action is ApplyFunction || action == ClearEntry) 18.sp
+                if (
+                    action is ApplyFunction ||
+                        action == ClearEntry ||
+                        action == SelectOperation(Operation.Power)
+                )
+                    18.sp
                 else if (action == Clear || action == Delete || action == Percent) 22.sp else 30.sp,
         )
     }
@@ -144,7 +149,7 @@ private fun CalculatorKey(
 private fun CalculatorAction.label(): String =
     when (this) {
         is Digit -> value.toString()
-        is SelectOperation -> operation.symbol
+        is SelectOperation -> if (operation == Operation.Power) "x^y" else operation.symbol
         Clear -> "AC"
         ClearEntry -> "C/CE"
         is ApplyFunction -> function.label
