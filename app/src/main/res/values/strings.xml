@@ -11,7 +11,12 @@
     <string name="back">Back</string>
     <string name="degrees">DEG</string>
     <string name="clear_entry">Clear entry; press twice to reset</string>
-    <string name="invalid_input">Invalid input for this function</string>
+    <string name="invalid_input">No real result for this power</string>
+    <string name="negative_square_root">Square root needs 0 or more</string>
+    <string name="non_positive_logarithm">Logarithms need a number above 0</string>
+    <string name="undefined_tangent">Tangent is undefined at this angle</string>
+    <string name="input_limit">Maximum %1$d digits</string>
+    <string name="scroll_keypad">Scroll for more keys</string>
     <string name="sine">Sine in degrees</string>
     <string name="cosine">Cosine in degrees</string>
     <string name="tangent">Tangent in degrees</string>
@@ -21,7 +26,7 @@
     <string name="square">Square</string>
     <string name="power">Raise to a power</string>
     <string name="calculation_error">Cannot divide by zero</string>
-    <string name="arithmetic_error">Cannot calculate this result</string>
+    <string name="arithmetic_error">Result is too large</string>
     <string name="clear">Clear</string>
     <string name="toggle_sign">Change sign</string>
     <string name="percent">Percent</string>

@@ -1,11 +1,25 @@
 package norbertfila.com.calculator.presentation
 
+import androidx.annotation.StringRes
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+import norbertfila.com.R
 import norbertfila.com.calculator.domain.Calculation
+import norbertfila.com.calculator.domain.CalculationError
 import norbertfila.com.calculator.domain.CalculatorState
 import norbertfila.com.calculator.domain.InputMode
+
+@StringRes
+internal fun CalculationError.messageResource(): Int =
+    when (this) {
+        CalculationError.DivisionByZero -> R.string.calculation_error
+        CalculationError.ArithmeticFailure -> R.string.arithmetic_error
+        CalculationError.InvalidInput -> R.string.invalid_input
+        CalculationError.NegativeSquareRoot -> R.string.negative_square_root
+        CalculationError.NonPositiveLogarithm -> R.string.non_positive_logarithm
+        CalculationError.UndefinedTangent -> R.string.undefined_tangent
+    }
 
 internal fun formatNumber(input: String): String {
     val parts = input.removePrefix("-").split('.', limit = 2)

@@ -40,20 +40,26 @@ fun HomeScreen(onSelectCalculator: (Boolean) -> Unit, onClose: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 Button(
                     onClick = { onSelectCalculator(false) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.simple_calculator))
                 }
                 OutlinedButton(
                     onClick = { onSelectCalculator(true) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.advanced_calculator))
                 }
-                TextButton(onClick = { showInfo = true }, modifier = Modifier.fillMaxWidth()) {
+                TextButton(
+                    onClick = { showInfo = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
                     Text(stringResource(R.string.app_information))
                 }
-                TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+                TextButton(
+                    onClick = onClose,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
                     Text(stringResource(R.string.close_application))
                 }
             }
@@ -64,7 +70,10 @@ fun HomeScreen(onSelectCalculator: (Boolean) -> Unit, onClose: () -> Unit) {
             onDismissRequest = { showInfo = false },
             title = { Text(stringResource(R.string.app_name)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Text(stringResource(R.string.author))
                     Text(stringResource(R.string.app_description))
                 }

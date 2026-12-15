@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 
 object Calculator {
-    private const val MAX_INPUT_DIGITS = 16
+    const val MAX_INPUT_DIGITS = 16
     private val precision = MathContext.DECIMAL64
     private val scientificPrecision = MathContext(12)
 
@@ -29,15 +29,31 @@ object Calculator {
                     entryCleared = true,
                 )
         }
-        if (state.hasError && action == CalculatorAction.Delete) return CalculatorState()
         if (
             state.hasError &&
                 action !is CalculatorAction.Digit &&
-                action != CalculatorAction.DecimalPoint
+                action != CalculatorAction.DecimalPoint &&
+                action != CalculatorAction.Delete &&
+                action != CalculatorAction.ToggleSign
         ) {
             return state
         }
-        val current = if (state.hasError) CalculatorState() else state.copy(entryCleared = false)
+        val current =
+            if (state.hasError) {
+                state.copy(
+                    input =
+                        if (
+                            action is CalculatorAction.Digit ||
+                                action == CalculatorAction.DecimalPoint
+                        )
+                            "0"
+                        else state.input,
+                    mode = InputMode.EnteringNumber,
+                    error = null,
+                    completedCalculation = null,
+                    entryCleared = false,
+                )
+            } else state.copy(entryCleared = false)
 
         return try {
             when (action) {
@@ -53,7 +69,7 @@ object Calculator {
                 CalculatorAction.ClearEntry -> error("Handled before reducing")
             }
         } catch (_: ArithmeticException) {
-            CalculatorState(error = CalculationError.ArithmeticFailure)
+            current.copy(error = CalculationError.ArithmeticFailure, completedCalculation = null)
         }
     }
 
@@ -115,7 +131,7 @@ object Calculator {
         right: BigDecimal,
     ): CalculatorState {
         if (operation == Operation.Divide && right.signum() == 0) {
-            return CalculatorState(error = CalculationError.DivisionByZero)
+            return failedCalculation(left, operation, right, CalculationError.DivisionByZero)
         }
         val result =
             when (operation) {
@@ -125,10 +141,21 @@ object Calculator {
                 Operation.Divide -> left.divide(right, precision)
                 Operation.Power -> {
                     if (left.signum() == 0 && right.signum() <= 0) {
-                        return CalculatorState(error = CalculationError.InvalidInput)
+                        return failedCalculation(
+                            left,
+                            operation,
+                            right,
+                            CalculationError.InvalidInput,
+                        )
                     }
                     val power = left.toDouble().pow(right.toDouble())
-                    if (power.isNaN()) return CalculatorState(error = CalculationError.InvalidInput)
+                    if (power.isNaN())
+                        return failedCalculation(
+                            left,
+                            operation,
+                            right,
+                            CalculationError.InvalidInput,
+                        )
                     finiteDecimal(power)
                 }
             }
@@ -138,6 +165,18 @@ object Calculator {
             completedCalculation = Calculation(left, operation, right),
         )
     }
+
+    private fun failedCalculation(
+        left: BigDecimal,
+        operation: Operation,
+        right: BigDecimal,
+        error: CalculationError,
+    ): CalculatorState =
+        CalculatorState(
+            input = format(right),
+            pendingOperation = PendingOperation(left, operation),
+            error = error,
+        )
 
     private fun applyPercent(state: CalculatorState): CalculatorState {
         if (state.mode == InputMode.AwaitingOperand) return state
@@ -161,14 +200,17 @@ object Calculator {
         if (state.mode == InputMode.AwaitingOperand) return state
         val number = state.input.toDouble()
         val radians = Math.toRadians(number % 360.0)
-        if (
-            (function == ScientificFunction.Sqrt && number < 0) ||
-                ((function == ScientificFunction.Ln || function == ScientificFunction.Log) &&
-                    number <= 0) ||
-                (function == ScientificFunction.Tan && abs(cos(radians)) < 1e-12)
-        ) {
-            return CalculatorState(error = CalculationError.InvalidInput)
-        }
+        val error =
+            when {
+                function == ScientificFunction.Sqrt && number < 0 ->
+                    CalculationError.NegativeSquareRoot
+                (function == ScientificFunction.Ln || function == ScientificFunction.Log) &&
+                    number <= 0 -> CalculationError.NonPositiveLogarithm
+                function == ScientificFunction.Tan && abs(cos(radians)) < 1e-12 ->
+                    CalculationError.UndefinedTangent
+                else -> null
+            }
+        if (error != null) return state.copy(error = error, completedCalculation = null)
         val result =
             when (function) {
                 ScientificFunction.Sin -> sin(radians).let { if (abs(it) < 1e-15) 0.0 else it }

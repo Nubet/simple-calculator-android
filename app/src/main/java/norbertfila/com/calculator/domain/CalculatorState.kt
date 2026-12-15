@@ -39,6 +39,9 @@ enum class CalculationError {
     DivisionByZero,
     ArithmeticFailure,
     InvalidInput,
+    NegativeSquareRoot,
+    NonPositiveLogarithm,
+    UndefinedTangent,
 }
 
 data class PendingOperation(val leftOperand: BigDecimal, val operation: Operation) : Serializable

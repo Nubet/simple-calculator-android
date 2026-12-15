@@ -18,8 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,24 +51,29 @@ fun CalculatorKeypad(
     modifier: Modifier = Modifier,
     advanced: Boolean = false,
     wide: Boolean = false,
+    selectedOperation: Operation? = null,
 ) {
     if (advanced && wide) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ScientificKeypad(onAction, Modifier.weight(0.36f).fillMaxSize())
-            BasicKeypad(onAction, Modifier.weight(0.64f).fillMaxSize())
+            ScientificKeypad(onAction, Modifier.weight(0.36f).fillMaxSize(), selectedOperation)
+            BasicKeypad(onAction, Modifier.weight(0.64f).fillMaxSize(), selectedOperation)
         }
     } else {
         Column(modifier) {
             if (advanced) {
-                ScientificKeypad(onAction, Modifier.fillMaxWidth().weight(3f))
+                ScientificKeypad(onAction, Modifier.fillMaxWidth().weight(3f), selectedOperation)
             }
-            BasicKeypad(onAction, Modifier.fillMaxWidth().weight(5f))
+            BasicKeypad(onAction, Modifier.fillMaxWidth().weight(5f), selectedOperation)
         }
     }
 }
 
 @Composable
-private fun ScientificKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier) {
+private fun ScientificKeypad(
+    onAction: (CalculatorAction) -> Unit,
+    modifier: Modifier,
+    selectedOperation: Operation?,
+) {
     val actions =
         ScientificFunction.entries.map { ApplyFunction(it) } +
             listOf(SelectOperation(Operation.Power), Percent)
@@ -74,7 +81,12 @@ private fun ScientificKeypad(onAction: (CalculatorAction) -> Unit, modifier: Mod
         actions.chunked(3).forEach { row ->
             Row(Modifier.weight(1f)) {
                 row.forEach { action ->
-                    CalculatorKey(action, onAction, Modifier.weight(1f).fillMaxSize())
+                    CalculatorKey(
+                        action,
+                        onAction,
+                        Modifier.weight(1f).fillMaxSize(),
+                        action is SelectOperation && action.operation == selectedOperation,
+                    )
                 }
             }
         }
@@ -82,7 +94,11 @@ private fun ScientificKeypad(onAction: (CalculatorAction) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun BasicKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier) {
+private fun BasicKeypad(
+    onAction: (CalculatorAction) -> Unit,
+    modifier: Modifier,
+    selectedOperation: Operation?,
+) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             keyRows.forEach { row ->
@@ -94,12 +110,17 @@ private fun BasicKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier
             }
         }
         Column(
-            Modifier.width(56.dp)
+            Modifier.width(56.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f))
                 .clip(RoundedCornerShape(24.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             operatorKeys.forEach { action ->
-                CalculatorKey(action, onAction, Modifier.weight(1f).fillMaxWidth())
+                CalculatorKey(
+                    action,
+                    onAction,
+                    Modifier.weight(1f).fillMaxWidth(),
+                    action is SelectOperation && action.operation == selectedOperation,
+                )
             }
         }
     }
@@ -110,30 +131,36 @@ private fun CalculatorKey(
     action: CalculatorAction,
     onAction: (CalculatorAction) -> Unit,
     modifier: Modifier,
+    isSelected: Boolean = false,
 ) {
     val label = action.label()
     val description = action.descriptionResource()?.let { stringResource(it) } ?: label
     val colors = MaterialTheme.colorScheme
     TextButton(
         onClick = { onAction(action) },
-        modifier = modifier.semantics { contentDescription = description },
+        modifier =
+            modifier.semantics {
+                contentDescription = description
+                if (action is SelectOperation) selected = isSelected
+            },
         shape = RoundedCornerShape(18.dp),
         contentPadding = PaddingValues(0.dp),
         colors =
             ButtonDefaults.textButtonColors(
-                containerColor = if (action == Equals) colors.primary else Color.Transparent,
+                containerColor =
+                    if (action == Equals || isSelected) colors.primary else Color.Transparent,
                 contentColor =
-                    when (action) {
-                        Equals -> colors.onPrimary
-                        Clear,
-                        ClearEntry,
-                        Delete -> colors.primary
+                    when {
+                        action == Equals || isSelected -> colors.onPrimary
+                        action == Clear || action == ClearEntry || action == Delete ->
+                            colors.primary
                         else -> colors.onSurface
                     },
             ),
     ) {
         Text(
             label,
+            maxLines = 1,
             fontSize =
                 if (
                     action is ApplyFunction ||
@@ -151,7 +178,7 @@ private fun CalculatorAction.label(): String =
         is Digit -> value.toString()
         is SelectOperation -> if (operation == Operation.Power) "x^y" else operation.symbol
         Clear -> "AC"
-        ClearEntry -> "C/CE"
+        ClearEntry -> "CE"
         is ApplyFunction -> function.label
         Delete -> "⌫"
         ToggleSign -> "±"
