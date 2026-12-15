@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -49,12 +48,20 @@ fun CalculatorKeypad(
     onAction: (CalculatorAction) -> Unit,
     modifier: Modifier = Modifier,
     advanced: Boolean = false,
+    wide: Boolean = false,
 ) {
-    Column(modifier) {
-        if (advanced) {
-            ScientificKeypad(onAction, Modifier.fillMaxWidth().height(144.dp))
+    if (advanced && wide) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ScientificKeypad(onAction, Modifier.weight(0.36f).fillMaxSize())
+            BasicKeypad(onAction, Modifier.weight(0.64f).fillMaxSize())
         }
-        BasicKeypad(onAction, Modifier.fillMaxWidth().weight(1f))
+    } else {
+        Column(modifier) {
+            if (advanced) {
+                ScientificKeypad(onAction, Modifier.fillMaxWidth().weight(3f))
+            }
+            BasicKeypad(onAction, Modifier.fillMaxWidth().weight(5f))
+        }
     }
 }
 
