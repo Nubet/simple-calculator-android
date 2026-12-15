@@ -5,5 +5,5 @@ data class CalculatorState(
     val operand: String? = null,
     val operation: Operation? = null,
     val startsNewInput: Boolean = true,
-    val hasError: Boolean = false
+    val hasError: Boolean = false,
 )

@@ -18,10 +18,15 @@ object Calculator {
                 CalculatorAction.DecimalPoint -> enterDecimalPoint(current)
                 CalculatorAction.Equals -> calculateResult(current)
                 CalculatorAction.Delete -> deleteDigit(current)
-                CalculatorAction.ToggleSign -> current.copy(
-                    input = toggleSign(if (current.operation != null && current.startsNewInput) "0" else current.input),
-                    startsNewInput = false
-                )
+                CalculatorAction.ToggleSign ->
+                    current.copy(
+                        input =
+                            toggleSign(
+                                if (current.operation != null && current.startsNewInput) "0"
+                                else current.input,
+                            ),
+                        startsNewInput = false,
+                    )
                 CalculatorAction.Percent -> applyPercent(current)
                 CalculatorAction.Clear -> CalculatorState()
             }
@@ -33,11 +38,12 @@ object Calculator {
     private fun enterDigit(state: CalculatorState, digit: Int): CalculatorState {
         val input = if (state.startsNewInput) "0" else state.input
         if (input.count(Char::isDigit) >= MAX_INPUT_DIGITS) return state
-        val nextInput = when (input) {
-            "0" -> digit.toString()
-            "-0" -> "-$digit"
-            else -> input + digit
-        }
+        val nextInput =
+            when (input) {
+                "0" -> digit.toString()
+                "-0" -> "-$digit"
+                else -> input + digit
+            }
         return state.copy(input = nextInput, startsNewInput = false)
     }
 
@@ -45,14 +51,15 @@ object Calculator {
         val input = if (state.startsNewInput) "0" else state.input
         return state.copy(
             input = if ('.' in input) input else "$input.",
-            startsNewInput = false
+            startsNewInput = false,
         )
     }
 
     private fun selectOperation(state: CalculatorState, operation: Operation): CalculatorState {
-        val result = if (state.operation != null && !state.startsNewInput) {
-            calculateResult(state)
-        } else state
+        val result =
+            if (state.operation != null && !state.startsNewInput) {
+                calculateResult(state)
+            } else state
         return result.copy(operand = result.input, operation = operation, startsNewInput = true)
     }
 
@@ -60,22 +67,25 @@ object Calculator {
         val operation = state.operation ?: return state
         val left = state.operand?.toBigDecimal() ?: return state
         val right = state.input.toBigDecimal()
-        val result = when (operation) {
-            Operation.Add -> left.add(right, precision)
-            Operation.Subtract -> left.subtract(right, precision)
-            Operation.Multiply -> left.multiply(right, precision)
-            Operation.Divide -> left.divide(right, precision)
-        }
+        val result =
+            when (operation) {
+                Operation.Add -> left.add(right, precision)
+                Operation.Subtract -> left.subtract(right, precision)
+                Operation.Multiply -> left.multiply(right, precision)
+                Operation.Divide -> left.divide(right, precision)
+            }
         return CalculatorState(input = format(result))
     }
 
     private fun applyPercent(state: CalculatorState): CalculatorState {
         val fraction = state.input.toBigDecimal().movePointLeft(2)
-        val result = when (state.operation) {
-            Operation.Add, Operation.Subtract -> (state.operand?.toBigDecimal() ?: BigDecimal.ZERO)
-                .multiply(fraction, precision)
-            else -> fraction
-        }
+        val result =
+            when (state.operation) {
+                Operation.Add,
+                Operation.Subtract ->
+                    (state.operand?.toBigDecimal() ?: BigDecimal.ZERO).multiply(fraction, precision)
+                else -> fraction
+            }
         return state.copy(input = format(result), startsNewInput = false)
     }
 
@@ -85,10 +95,11 @@ object Calculator {
         return state.copy(input = input)
     }
 
-    private fun toggleSign(input: String): String = when {
-        input.startsWith('-') -> input.drop(1)
-        else -> "-$input"
-    }
+    private fun toggleSign(input: String): String =
+        when {
+            input.startsWith('-') -> input.drop(1)
+            else -> "-$input"
+        }
 
     private fun format(number: BigDecimal): String = number.stripTrailingZeros().toPlainString()
 }

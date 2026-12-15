@@ -31,7 +31,12 @@ import norbertfila.com.ui.theme.SimpleCalculatorTheme
 
 @Composable
 fun CalculatorScreen(viewModel: CalculatorViewModel = viewModel()) {
-    CalculatorContent(viewModel.state, viewModel.expression, viewModel.visibleHistory, viewModel::onAction)
+    CalculatorContent(
+        viewModel.state,
+        viewModel.expression,
+        viewModel.visibleHistory,
+        viewModel::onAction,
+    )
 }
 
 @Composable
@@ -39,39 +44,48 @@ private fun CalculatorContent(
     state: CalculatorState,
     expression: String,
     history: List<String>,
-    onAction: (CalculatorAction) -> Unit
+    onAction: (CalculatorAction) -> Unit,
 ) {
     val fontScale = LocalDensity.current.fontScale
     Scaffold { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp, vertical = 12.dp)) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp, vertical = 12.dp),
+        ) {
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                    .height(maxOf(maxHeight, 520.dp * fontScale))
+                Modifier.fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .height(maxOf(maxHeight, 520.dp * fontScale)),
             ) {
                 Column(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.Bottom
+                    verticalArrangement = Arrangement.Bottom,
                 ) {
                     Column(
-                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        modifier =
+                            Modifier.weight(1f)
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom)
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom),
                     ) {
                         history.forEachIndexed { index, calculation ->
                             Text(
                                 text = calculation,
                                 modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f + index * 0.07f),
+                                color =
+                                    MaterialTheme.colorScheme.onSurface.copy(
+                                        alpha = 0.06f + index * 0.07f,
+                                    ),
                                 fontSize = 16.sp,
-                                textAlign = TextAlign.End
+                                textAlign = TextAlign.End,
                             )
                         }
                     }
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
                         horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (expression.isNotEmpty()) {
                             Text(
@@ -79,24 +93,32 @@ private fun CalculatorContent(
                                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 24.sp,
-                                maxLines = 1
+                                maxLines = 1,
                             )
                         }
                         Text(
-                            text = when {
-                                state.hasError -> stringResource(R.string.calculation_error)
-                                expression.isNotEmpty() && state.operation == null -> "= ${formatNumber(state.input)}"
-                                else -> formatNumber(state.input)
-                            },
+                            text =
+                                when {
+                                    state.hasError -> stringResource(R.string.calculation_error)
+                                    expression.isNotEmpty() && state.operation == null ->
+                                        "= ${formatNumber(state.input)}"
+                                    else -> formatNumber(state.input)
+                                },
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            color = if (state.hasError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                            fontSize = if (state.hasError || state.input.length > 12) 30.sp else 42.sp,
-                            maxLines = 1
+                            color =
+                                if (state.hasError) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurface,
+                            fontSize =
+                                if (state.hasError || state.input.length > 12) 30.sp else 42.sp,
+                            maxLines = 1,
                         )
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                CalculatorKeypad(onAction, Modifier.fillMaxWidth().height(300.dp * fontScale).padding(top = 8.dp))
+                CalculatorKeypad(
+                    onAction,
+                    Modifier.fillMaxWidth().height(300.dp * fontScale).padding(top = 8.dp),
+                )
             }
         }
     }
@@ -110,7 +132,7 @@ private fun CalculatorPreview() {
             CalculatorState(input = "21250"),
             "36,942−15,692",
             listOf("6,664÷5+7\n= 1,339.8", "42×6\n= 252", "5,600−252\n= 5,348"),
-            {}
+            {},
         )
     }
 }

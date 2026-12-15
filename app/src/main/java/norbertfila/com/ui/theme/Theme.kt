@@ -5,16 +5,17 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val CalculatorColors = lightColorScheme(
-    primary = CalculatorOrange,
-    onPrimary = Color.White,
-    background = Color.White,
-    surface = Color.White,
-    onSurface = CalculatorInk,
-    onSurfaceVariant = Color(0xFF5C5C5C),
-    surfaceContainer = Color(0xFFF5F5F5),
-    outlineVariant = Color(0xFFE5E5E5)
-)
+private val CalculatorColors =
+    lightColorScheme(
+        primary = CalculatorOrange,
+        onPrimary = Color.White,
+        background = Color.White,
+        surface = Color.White,
+        onSurface = CalculatorInk,
+        onSurfaceVariant = Color(0xFF5C5C5C),
+        surfaceContainer = Color(0xFFF5F5F5),
+        outlineVariant = Color(0xFFE5E5E5),
+    )
 
 @Composable
 fun SimpleCalculatorTheme(content: @Composable () -> Unit) {

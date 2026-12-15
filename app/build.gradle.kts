@@ -1,6 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ktfmt)
+}
+
+ktfmt {
+    kotlinLangStyle()
+    srcSetPathExclusionPattern = Regex(".*/src/(test|androidTest).*")
 }
 
 android {
