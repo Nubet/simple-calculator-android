@@ -9,6 +9,7 @@ import norbertfila.com.calculator.domain.Calculation
 import norbertfila.com.calculator.domain.CalculationError
 import norbertfila.com.calculator.domain.CalculatorState
 import norbertfila.com.calculator.domain.InputMode
+import norbertfila.com.calculator.domain.ScientificFunction
 
 @StringRes
 internal fun CalculationError.messageResource(): Int =
@@ -35,6 +36,16 @@ internal fun Calculation.expressionText(): String =
     formatNumber(leftOperand) + operation.symbol + formatNumber(rightOperand)
 
 internal fun CalculatorState.expressionText(): String {
+    completedFunction?.let {
+        val operand = formatNumber(it.operand)
+        return when (it.function) {
+            ScientificFunction.Sin,
+            ScientificFunction.Cos,
+            ScientificFunction.Tan -> "${it.function.label}($operand°)"
+            ScientificFunction.Square -> "($operand)²"
+            else -> "${it.function.label}($operand)"
+        }
+    }
     completedCalculation?.let {
         return it.expressionText()
     }

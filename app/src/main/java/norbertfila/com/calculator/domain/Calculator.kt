@@ -26,6 +26,7 @@ object Calculator {
                     mode = InputMode.EnteringNumber,
                     error = null,
                     completedCalculation = null,
+                    completedFunction = null,
                     entryCleared = true,
                 )
         }
@@ -51,9 +52,10 @@ object Calculator {
                     mode = InputMode.EnteringNumber,
                     error = null,
                     completedCalculation = null,
+                    completedFunction = null,
                     entryCleared = false,
                 )
-            } else state.copy(entryCleared = false)
+            } else state.copy(entryCleared = false, completedFunction = null)
 
         return try {
             when (action) {
@@ -223,6 +225,10 @@ object Calculator {
             }
         return state.copy(
             input = format(finiteDecimal(result)),
+            completedFunction =
+                if (state.pendingOperation == null)
+                    FunctionCalculation(function, state.input.toBigDecimal())
+                else null,
             mode =
                 if (state.pendingOperation == null) InputMode.ShowingResult
                 else InputMode.OperandReady,

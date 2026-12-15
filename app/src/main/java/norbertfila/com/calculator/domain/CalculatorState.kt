@@ -11,6 +11,7 @@ data class CalculatorState(
     val mode: InputMode = InputMode.EnteringNumber,
     val error: CalculationError? = null,
     val completedCalculation: Calculation? = null,
+    val completedFunction: FunctionCalculation? = null,
     val entryCleared: Boolean = false,
 ) : Serializable {
     init {
@@ -45,6 +46,9 @@ enum class CalculationError {
 }
 
 data class PendingOperation(val leftOperand: BigDecimal, val operation: Operation) : Serializable
+
+data class FunctionCalculation(val function: ScientificFunction, val operand: BigDecimal) :
+    Serializable
 
 data class Calculation(
     val leftOperand: BigDecimal,
