@@ -1,5 +1,6 @@
 package norbertfila.com.calculator.presentation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,11 @@ private val keyRows =
         listOf(ToggleSign, Digit(0), DecimalPoint),
     )
 
+private val operatorKeys =
+    listOf(Operation.Divide, Operation.Multiply, Operation.Subtract, Operation.Add).map {
+        SelectOperation(it)
+    } + Equals
+
 @Composable
 fun CalculatorKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -53,15 +59,9 @@ fun CalculatorKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier = 
                 .clip(RoundedCornerShape(24.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
-            listOf(Operation.Divide, Operation.Multiply, Operation.Subtract, Operation.Add)
-                .forEach { operation ->
-                    CalculatorKey(
-                        SelectOperation(operation),
-                        onAction,
-                        Modifier.weight(1f).fillMaxWidth(),
-                    )
-                }
-            CalculatorKey(Equals, onAction, Modifier.weight(1f).fillMaxWidth())
+            operatorKeys.forEach { action ->
+                CalculatorKey(action, onAction, Modifier.weight(1f).fillMaxWidth())
+            }
         }
     }
 }
@@ -72,34 +72,8 @@ private fun CalculatorKey(
     onAction: (CalculatorAction) -> Unit,
     modifier: Modifier,
 ) {
-    val label =
-        when (action) {
-            is Digit -> action.value.toString()
-            is SelectOperation -> action.operation.symbol
-            Clear -> "C"
-            Delete -> "⌫"
-            ToggleSign -> "±"
-            Percent -> "%"
-            DecimalPoint -> "."
-            Equals -> "="
-        }
-    val description =
-        when (action) {
-            Clear -> R.string.clear
-            Delete -> R.string.delete_digit
-            ToggleSign -> R.string.toggle_sign
-            Percent -> R.string.percent
-            DecimalPoint -> R.string.decimal_point
-            Equals -> R.string.equals
-            is SelectOperation ->
-                when (action.operation) {
-                    Operation.Add -> R.string.add
-                    Operation.Subtract -> R.string.subtract
-                    Operation.Multiply -> R.string.multiply
-                    Operation.Divide -> R.string.divide
-                }
-            is Digit -> null
-        }?.let { stringResource(it) } ?: label
+    val label = action.label()
+    val description = action.descriptionResource()?.let { stringResource(it) } ?: label
     val colors = MaterialTheme.colorScheme
     TextButton(
         onClick = { onAction(action) },
@@ -125,3 +99,34 @@ private fun CalculatorKey(
         )
     }
 }
+
+private fun CalculatorAction.label(): String =
+    when (this) {
+        is Digit -> value.toString()
+        is SelectOperation -> operation.symbol
+        Clear -> "C"
+        Delete -> "⌫"
+        ToggleSign -> "±"
+        Percent -> "%"
+        DecimalPoint -> "."
+        Equals -> "="
+    }
+
+@StringRes
+private fun CalculatorAction.descriptionResource(): Int? =
+    when (this) {
+        Clear -> R.string.clear
+        Delete -> R.string.delete_digit
+        ToggleSign -> R.string.toggle_sign
+        Percent -> R.string.percent
+        DecimalPoint -> R.string.decimal_point
+        Equals -> R.string.equals
+        is SelectOperation ->
+            when (operation) {
+                Operation.Add -> R.string.add
+                Operation.Subtract -> R.string.subtract
+                Operation.Multiply -> R.string.multiply
+                Operation.Divide -> R.string.divide
+            }
+        is Digit -> null
+    }
