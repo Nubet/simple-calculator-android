@@ -2,6 +2,14 @@ package norbertfila.com.calculator.domain
 
 import java.math.BigDecimal
 import java.math.MathContext
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.math.tan
 
 object Calculator {
     private const val MAX_INPUT_DIGITS = 16
@@ -9,6 +17,17 @@ object Calculator {
 
     fun reduce(state: CalculatorState, action: CalculatorAction): CalculatorState {
         if (action == CalculatorAction.Clear) return CalculatorState()
+        if (action == CalculatorAction.ClearEntry) {
+            return if (state.entryCleared) CalculatorState()
+            else
+                state.copy(
+                    input = "0",
+                    mode = InputMode.EnteringNumber,
+                    error = null,
+                    completedCalculation = null,
+                    entryCleared = true,
+                )
+        }
         if (state.hasError && action == CalculatorAction.Delete) return CalculatorState()
         if (
             state.hasError &&
@@ -17,18 +36,20 @@ object Calculator {
         ) {
             return state
         }
-        val current = if (state.hasError) CalculatorState() else state
+        val current = if (state.hasError) CalculatorState() else state.copy(entryCleared = false)
 
         return try {
             when (action) {
                 is CalculatorAction.Digit -> enterDigit(current, action.value)
                 is CalculatorAction.SelectOperation -> selectOperation(current, action.operation)
+                is CalculatorAction.ApplyFunction -> applyFunction(current, action.function)
                 CalculatorAction.DecimalPoint -> enterDecimalPoint(current)
                 CalculatorAction.Equals -> calculateResult(current)
                 CalculatorAction.Delete -> deleteDigit(current)
                 CalculatorAction.ToggleSign -> toggleSign(current)
                 CalculatorAction.Percent -> applyPercent(current)
                 CalculatorAction.Clear -> CalculatorState()
+                CalculatorAction.ClearEntry -> error("Handled before reducing")
             }
         } catch (_: ArithmeticException) {
             CalculatorState(error = CalculationError.ArithmeticFailure)
@@ -101,6 +122,14 @@ object Calculator {
                 Operation.Subtract -> left.subtract(right, precision)
                 Operation.Multiply -> left.multiply(right, precision)
                 Operation.Divide -> left.divide(right, precision)
+                Operation.Power -> {
+                    if (left.signum() == 0 && right.signum() <= 0) {
+                        return CalculatorState(error = CalculationError.InvalidInput)
+                    }
+                    val power = left.toDouble().pow(right.toDouble())
+                    if (power.isNaN()) return CalculatorState(error = CalculationError.InvalidInput)
+                    finiteDecimal(power)
+                }
             }
         return CalculatorState(
             input = format(result),
@@ -122,6 +151,45 @@ object Calculator {
             mode = if (pending == null) InputMode.ShowingResult else InputMode.OperandReady,
             completedCalculation = null,
         )
+    }
+
+    private fun applyFunction(
+        state: CalculatorState,
+        function: ScientificFunction,
+    ): CalculatorState {
+        if (state.mode == InputMode.AwaitingOperand) return state
+        val number = state.input.toDouble()
+        val radians = Math.toRadians(number % 360.0)
+        if (
+            (function == ScientificFunction.Sqrt && number < 0) ||
+                ((function == ScientificFunction.Ln || function == ScientificFunction.Log) &&
+                    number <= 0) ||
+                (function == ScientificFunction.Tan && abs(cos(radians)) < 1e-12)
+        ) {
+            return CalculatorState(error = CalculationError.InvalidInput)
+        }
+        val result =
+            when (function) {
+                ScientificFunction.Sin -> sin(radians).let { if (abs(it) < 1e-15) 0.0 else it }
+                ScientificFunction.Cos -> cos(radians).let { if (abs(it) < 1e-15) 0.0 else it }
+                ScientificFunction.Tan -> tan(radians).let { if (abs(it) < 1e-15) 0.0 else it }
+                ScientificFunction.Ln -> ln(number)
+                ScientificFunction.Log -> log10(number)
+                ScientificFunction.Sqrt -> sqrt(number)
+                ScientificFunction.Square -> number * number
+            }
+        return state.copy(
+            input = format(finiteDecimal(result)),
+            mode =
+                if (state.pendingOperation == null) InputMode.ShowingResult
+                else InputMode.OperandReady,
+            completedCalculation = null,
+        )
+    }
+
+    private fun finiteDecimal(number: Double): BigDecimal {
+        if (!number.isFinite()) throw ArithmeticException("Result is not finite")
+        return BigDecimal.valueOf(number).round(precision)
     }
 
     private fun deleteDigit(state: CalculatorState): CalculatorState {
@@ -147,5 +215,8 @@ object Calculator {
         )
     }
 
-    private fun format(number: BigDecimal): String = number.stripTrailingZeros().toPlainString()
+    private fun format(number: BigDecimal): String {
+        if (!number.toDouble().isFinite()) throw ArithmeticException("Result is out of range")
+        return number.stripTrailingZeros().toPlainString()
+    }
 }

@@ -1,5 +1,6 @@
 package norbertfila.com.calculator.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,19 +16,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import norbertfila.com.R
 import norbertfila.com.calculator.domain.Calculation
+import norbertfila.com.calculator.domain.CalculationError
 import norbertfila.com.calculator.domain.CalculatorAction
 import norbertfila.com.calculator.domain.CalculatorState
 import norbertfila.com.calculator.domain.InputMode
 import norbertfila.com.calculator.domain.Operation
 import norbertfila.com.ui.theme.SimpleCalculatorTheme
-import norbertfila.com.R
 
 private val MinimumContentHeight = 520.dp
 private val KeypadHeight = 300.dp
@@ -38,6 +42,18 @@ fun CalculatorScreen(
     onBack: () -> Unit = {},
     viewModel: CalculatorViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
+    val error = viewModel.state.error
+    LaunchedEffect(error) {
+        val message =
+            when (error) {
+                CalculationError.DivisionByZero -> R.string.calculation_error
+                CalculationError.ArithmeticFailure -> R.string.arithmetic_error
+                CalculationError.InvalidInput -> R.string.invalid_input
+                null -> null
+            }
+        if (message != null) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
     CalculatorContent(viewModel.state, viewModel.history, viewModel::onAction, advanced, onBack)
 }
 
@@ -62,9 +78,13 @@ private fun CalculatorContent(
                 Row(Modifier.fillMaxWidth()) {
                     TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
                     Text(
-                        stringResource(if (advanced) R.string.advanced_calculator else R.string.simple_calculator),
+                        stringResource(
+                            if (advanced) R.string.advanced_calculator
+                            else R.string.simple_calculator,
+                        ),
                         Modifier.padding(12.dp),
                     )
+                    if (advanced) Text(stringResource(R.string.degrees), Modifier.padding(12.dp))
                 }
                 CalculationHistory(history, Modifier.weight(1f).fillMaxWidth())
                 CalculatorDisplay(
@@ -74,7 +94,10 @@ private fun CalculatorContent(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 CalculatorKeypad(
                     onAction,
-                    Modifier.fillMaxWidth().height(KeypadHeight * fontScale).padding(top = 8.dp),
+                    Modifier.fillMaxWidth()
+                        .height((KeypadHeight + if (advanced) 144.dp else 0.dp) * fontScale)
+                        .padding(top = 8.dp),
+                    advanced,
                 )
             }
         }

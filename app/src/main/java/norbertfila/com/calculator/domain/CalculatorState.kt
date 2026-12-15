@@ -11,6 +11,7 @@ data class CalculatorState(
     val mode: InputMode = InputMode.EnteringNumber,
     val error: CalculationError? = null,
     val completedCalculation: Calculation? = null,
+    val entryCleared: Boolean = false,
 ) : Serializable {
     init {
         require(decimalInput.matches(input)) { "Input must use plain decimal notation" }
@@ -37,6 +38,7 @@ enum class InputMode {
 enum class CalculationError {
     DivisionByZero,
     ArithmeticFailure,
+    InvalidInput,
 }
 
 data class PendingOperation(val leftOperand: BigDecimal, val operation: Operation) : Serializable

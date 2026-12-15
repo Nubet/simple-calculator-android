@@ -9,11 +9,15 @@ sealed interface CalculatorAction {
 
     data class SelectOperation(val operation: Operation) : CalculatorAction
 
+    data class ApplyFunction(val function: ScientificFunction) : CalculatorAction
+
     data object DecimalPoint : CalculatorAction
 
     data object Equals : CalculatorAction
 
     data object Clear : CalculatorAction
+
+    data object ClearEntry : CalculatorAction
 
     data object Delete : CalculatorAction
 
@@ -27,4 +31,15 @@ enum class Operation(val symbol: String) {
     Subtract("−"),
     Multiply("×"),
     Divide("÷"),
+    Power("^"),
+}
+
+enum class ScientificFunction(val label: String) {
+    Sin("sin"),
+    Cos("cos"),
+    Tan("tan"),
+    Ln("ln"),
+    Log("log"),
+    Sqrt("√"),
+    Square("x²"),
 }

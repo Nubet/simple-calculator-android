@@ -25,7 +25,13 @@ class CalculatorViewModel(private val savedStateHandle: SavedStateHandle) : View
 
     fun onAction(action: CalculatorAction) {
         val next = Calculator.reduce(state, action)
-        val history = archiveCompletedCalculation(state, next, action)
+        val history =
+            if (
+                action == CalculatorAction.Clear ||
+                    (action == CalculatorAction.ClearEntry && state.entryCleared)
+            )
+                emptyList()
+            else archiveCompletedCalculation(state, next, action)
         session = CalculatorSession(next, history)
         saveState()
     }

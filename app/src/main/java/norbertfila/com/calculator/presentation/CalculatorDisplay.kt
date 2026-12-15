@@ -51,6 +51,7 @@ private fun resultText(state: CalculatorState): String =
     when (state.error) {
         CalculationError.DivisionByZero -> stringResource(R.string.calculation_error)
         CalculationError.ArithmeticFailure -> stringResource(R.string.arithmetic_error)
+        CalculationError.InvalidInput -> stringResource(R.string.invalid_input)
         null ->
             if (state.isShowingResult) "= ${formatNumber(state.input)}"
             else formatNumber(state.input)

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -27,10 +28,11 @@ import norbertfila.com.R
 import norbertfila.com.calculator.domain.CalculatorAction
 import norbertfila.com.calculator.domain.CalculatorAction.*
 import norbertfila.com.calculator.domain.Operation
+import norbertfila.com.calculator.domain.ScientificFunction
 
 private val keyRows =
     listOf(
-        listOf(Clear, Delete, Percent),
+        listOf(Clear, ClearEntry, Delete),
         listOf(Digit(7), Digit(8), Digit(9)),
         listOf(Digit(4), Digit(5), Digit(6)),
         listOf(Digit(1), Digit(2), Digit(3)),
@@ -43,7 +45,37 @@ private val operatorKeys =
     } + Equals
 
 @Composable
-fun CalculatorKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier = Modifier) {
+fun CalculatorKeypad(
+    onAction: (CalculatorAction) -> Unit,
+    modifier: Modifier = Modifier,
+    advanced: Boolean = false,
+) {
+    Column(modifier) {
+        if (advanced) {
+            ScientificKeypad(onAction, Modifier.fillMaxWidth().height(144.dp))
+        }
+        BasicKeypad(onAction, Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+@Composable
+private fun ScientificKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier) {
+    val actions =
+        ScientificFunction.entries.map { ApplyFunction(it) } +
+            listOf(SelectOperation(Operation.Power), Percent)
+    Column(modifier) {
+        actions.chunked(3).forEach { row ->
+            Row(Modifier.weight(1f)) {
+                row.forEach { action ->
+                    CalculatorKey(action, onAction, Modifier.weight(1f).fillMaxSize())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BasicKeypad(onAction: (CalculatorAction) -> Unit, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             keyRows.forEach { row ->
@@ -87,6 +119,7 @@ private fun CalculatorKey(
                     when (action) {
                         Equals -> colors.onPrimary
                         Clear,
+                        ClearEntry,
                         Delete -> colors.primary
                         else -> colors.onSurface
                     },
@@ -95,7 +128,8 @@ private fun CalculatorKey(
         Text(
             label,
             fontSize =
-                if (action == Clear || action == Delete || action == Percent) 22.sp else 30.sp,
+                if (action is ApplyFunction || action == ClearEntry) 18.sp
+                else if (action == Clear || action == Delete || action == Percent) 22.sp else 30.sp,
         )
     }
 }
@@ -104,7 +138,9 @@ private fun CalculatorAction.label(): String =
     when (this) {
         is Digit -> value.toString()
         is SelectOperation -> operation.symbol
-        Clear -> "C"
+        Clear -> "AC"
+        ClearEntry -> "C/CE"
+        is ApplyFunction -> function.label
         Delete -> "⌫"
         ToggleSign -> "±"
         Percent -> "%"
@@ -116,6 +152,17 @@ private fun CalculatorAction.label(): String =
 private fun CalculatorAction.descriptionResource(): Int? =
     when (this) {
         Clear -> R.string.clear
+        ClearEntry -> R.string.clear_entry
+        is ApplyFunction ->
+            when (function) {
+                ScientificFunction.Sin -> R.string.sine
+                ScientificFunction.Cos -> R.string.cosine
+                ScientificFunction.Tan -> R.string.tangent
+                ScientificFunction.Ln -> R.string.natural_log
+                ScientificFunction.Log -> R.string.logarithm
+                ScientificFunction.Sqrt -> R.string.square_root
+                ScientificFunction.Square -> R.string.square
+            }
         Delete -> R.string.delete_digit
         ToggleSign -> R.string.toggle_sign
         Percent -> R.string.percent
@@ -127,6 +174,7 @@ private fun CalculatorAction.descriptionResource(): Int? =
                 Operation.Subtract -> R.string.subtract
                 Operation.Multiply -> R.string.multiply
                 Operation.Divide -> R.string.divide
+                Operation.Power -> R.string.power
             }
         is Digit -> null
     }
