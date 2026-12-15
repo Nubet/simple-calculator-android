@@ -1,0 +1,40 @@
+# Gradle and Kotlin caches
+.gradle/
+.kotlin/
+
+# Build outputs (all modules)
+build/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+
+# Local Android SDK configuration
+local.properties
+
+# Android Studio / IntelliJ local state
+*.iml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+
+# Signing credentials
+*.jks
+*.keystore
+keystore.properties
+
+# OS and editor temporary files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
