@@ -34,8 +34,8 @@ import norbertfila.com.ui.theme.SimpleCalculatorTheme
 fun CalculatorScreen(viewModel: CalculatorViewModel = viewModel()) {
     CalculatorContent(
         viewModel.state,
-        viewModel.expression,
-        viewModel.visibleHistory,
+        viewModel.state.expressionText(),
+        viewModel.history.map { "${it.expressionText()}\n= ${formatNumber(it.result)}" },
         viewModel::onAction,
     )
 }
