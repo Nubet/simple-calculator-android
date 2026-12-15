@@ -135,7 +135,7 @@ object Calculator {
         return CalculatorState(
             input = format(result),
             mode = InputMode.ShowingResult,
-            completedCalculation = Calculation(left, operation, right, result),
+            completedCalculation = Calculation(left, operation, right),
         )
     }
 

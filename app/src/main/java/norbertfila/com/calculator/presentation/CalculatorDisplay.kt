@@ -26,7 +26,7 @@ internal fun CalculatorDisplay(state: CalculatorState, modifier: Modifier = Modi
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
     ) {
         if (expression.isNotEmpty()) {
             Text(

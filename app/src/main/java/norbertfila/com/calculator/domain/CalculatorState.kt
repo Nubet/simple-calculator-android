@@ -47,5 +47,4 @@ data class Calculation(
     val leftOperand: BigDecimal,
     val operation: Operation,
     val rightOperand: BigDecimal,
-    val result: BigDecimal,
 ) : Serializable

@@ -55,13 +55,12 @@ fun CalculatorScreen(
             }
         if (message != null) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
-    CalculatorContent(viewModel.state, viewModel.history, viewModel::onAction, advanced, onBack)
+    CalculatorContent(viewModel.state, viewModel::onAction, advanced, onBack)
 }
 
 @Composable
 private fun CalculatorContent(
     state: CalculatorState,
-    history: List<Calculation>,
     onAction: (CalculatorAction) -> Unit,
     advanced: Boolean = false,
     onBack: () -> Unit = {},
@@ -105,10 +104,11 @@ private fun CalculatorContent(
                             Modifier.weight(1f).fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(20.dp),
                         ) {
-                            DisplayPanel(
+                            CalculatorDisplay(
                                 state,
-                                history,
-                                Modifier.weight(if (advanced) 0.28f else 0.4f).fillMaxSize(),
+                                Modifier.weight(if (advanced) 0.28f else 0.4f)
+                                    .fillMaxSize()
+                                    .padding(top = 12.dp, bottom = 16.dp),
                             )
                             CalculatorKeypad(
                                 onAction,
@@ -119,7 +119,12 @@ private fun CalculatorContent(
                         }
                     } else {
                         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().weight(1f)) {
-                            DisplayPanel(state, history, Modifier.weight(1f).fillMaxWidth())
+                            CalculatorDisplay(
+                                state,
+                                Modifier.weight(1f)
+                                    .fillMaxWidth()
+                                    .padding(top = 12.dp, bottom = 16.dp),
+                            )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             CalculatorKeypad(
                                 onAction,
@@ -136,14 +141,6 @@ private fun CalculatorContent(
     }
 }
 
-@Composable
-private fun DisplayPanel(state: CalculatorState, history: List<Calculation>, modifier: Modifier) {
-    Column(modifier) {
-        CalculationHistory(history, Modifier.weight(1f).fillMaxWidth())
-        CalculatorDisplay(state, Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp))
-    }
-}
-
 @Preview(showBackground = true, widthDp = 320, heightDp = 620)
 @Composable
 private fun CalculatorPreview() {
@@ -152,7 +149,6 @@ private fun CalculatorPreview() {
             "36942".toBigDecimal(),
             Operation.Subtract,
             "15692".toBigDecimal(),
-            "21250".toBigDecimal(),
         )
     SimpleCalculatorTheme {
         CalculatorContent(
@@ -160,14 +156,6 @@ private fun CalculatorPreview() {
                 input = "21250",
                 mode = InputMode.ShowingResult,
                 completedCalculation = calculation,
-            ),
-            listOf(
-                Calculation(
-                    "42".toBigDecimal(),
-                    Operation.Multiply,
-                    "6".toBigDecimal(),
-                    "252".toBigDecimal(),
-                ),
             ),
             {},
         )
