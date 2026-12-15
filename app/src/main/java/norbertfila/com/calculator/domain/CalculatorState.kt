@@ -1,9 +1,49 @@
 package norbertfila.com.calculator.domain
 
+import java.io.Serializable
+import java.math.BigDecimal
+
+private val decimalInput = Regex("-?[0-9]+(?:\\.[0-9]*)?")
+
 data class CalculatorState(
     val input: String = "0",
-    val operand: String? = null,
-    val operation: Operation? = null,
-    val startsNewInput: Boolean = true,
-    val hasError: Boolean = false,
-)
+    val pendingOperation: PendingOperation? = null,
+    val mode: InputMode = InputMode.EnteringNumber,
+    val error: CalculationError? = null,
+    val completedCalculation: Calculation? = null,
+) : Serializable {
+    init {
+        require(decimalInput.matches(input)) { "Input must use plain decimal notation" }
+        require(mode != InputMode.AwaitingOperand || pendingOperation != null)
+        require(mode != InputMode.OperandReady || pendingOperation != null)
+        require(mode != InputMode.ShowingResult || pendingOperation == null)
+        require(completedCalculation == null || mode == InputMode.ShowingResult)
+    }
+
+    val hasError: Boolean
+        get() = error != null
+
+    val isShowingResult: Boolean
+        get() = mode == InputMode.ShowingResult
+}
+
+enum class InputMode {
+    EnteringNumber,
+    AwaitingOperand,
+    OperandReady,
+    ShowingResult,
+}
+
+enum class CalculationError {
+    DivisionByZero,
+    ArithmeticFailure,
+}
+
+data class PendingOperation(val leftOperand: BigDecimal, val operation: Operation) : Serializable
+
+data class Calculation(
+    val leftOperand: BigDecimal,
+    val operation: Operation,
+    val rightOperand: BigDecimal,
+    val result: BigDecimal,
+) : Serializable

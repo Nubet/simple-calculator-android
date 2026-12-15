@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">simplecalculator</string>
     <string name="calculation_error">Cannot divide by zero</string>
+    <string name="arithmetic_error">Cannot calculate this result</string>
     <string name="clear">Clear</string>
     <string name="toggle_sign">Change sign</string>
     <string name="percent">Percent</string>

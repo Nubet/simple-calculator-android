@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import norbertfila.com.R
+import norbertfila.com.calculator.domain.CalculationError
 import norbertfila.com.calculator.domain.CalculatorAction
 import norbertfila.com.calculator.domain.CalculatorState
 import norbertfila.com.ui.theme.SimpleCalculatorTheme
@@ -99,9 +100,11 @@ private fun CalculatorContent(
                         Text(
                             text =
                                 when {
-                                    state.hasError -> stringResource(R.string.calculation_error)
-                                    expression.isNotEmpty() && state.operation == null ->
-                                        "= ${formatNumber(state.input)}"
+                                    state.error == CalculationError.DivisionByZero ->
+                                        stringResource(R.string.calculation_error)
+                                    state.error == CalculationError.ArithmeticFailure ->
+                                        stringResource(R.string.arithmetic_error)
+                                    state.isShowingResult -> "= ${formatNumber(state.input)}"
                                     else -> formatNumber(state.input)
                                 },
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
