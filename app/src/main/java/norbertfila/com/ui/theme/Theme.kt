@@ -1,8 +1,12 @@
 package norbertfila.com.ui.theme
 
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 private val CalculatorColors =
@@ -18,6 +22,12 @@ private val CalculatorColors =
     )
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun SimpleCalculatorTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = CalculatorColors, typography = Typography, content = content)
+    CompositionLocalProvider(
+        LocalRippleConfiguration provides null,
+        LocalOverscrollFactory provides null,
+    ) {
+        MaterialTheme(colorScheme = CalculatorColors, typography = Typography, content = content)
+    }
 }
