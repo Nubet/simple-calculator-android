@@ -68,7 +68,7 @@ internal fun CalculatorDisplay(state: CalculatorState, modifier: Modifier = Modi
                 fontSize =
                     if (state.hasError) {
                         if (compact) 14.sp else 18.sp
-                    } else if (compact) 24.sp else if (state.input.length > 12) 30.sp else 42.sp,
+                    } else if (compact) 24.sp else 42.sp,
                 maxLines =
                     if (state.hasError) {
                         if (compact) 2 else 3
