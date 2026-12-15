@@ -2,7 +2,6 @@ package norbertfila.com.calculator.presentation
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,10 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,68 +31,86 @@ import norbertfila.com.ui.theme.SimpleCalculatorTheme
 
 @Composable
 fun CalculatorScreen(viewModel: CalculatorViewModel = viewModel()) {
-    CalculatorContent(viewModel.state, viewModel::onAction)
+    CalculatorContent(viewModel.state, viewModel.expression, viewModel.visibleHistory, viewModel::onAction)
 }
 
 @Composable
-private fun CalculatorContent(state: CalculatorState, onAction: (CalculatorAction) -> Unit) {
+private fun CalculatorContent(
+    state: CalculatorState,
+    expression: String,
+    history: List<String>,
+    onAction: (CalculatorAction) -> Unit
+) {
+    val fontScale = LocalDensity.current.fontScale
     Scaffold { padding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(padding).padding(12.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp, vertical = 12.dp)) {
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .height(maxOf(maxHeight, 600.dp * LocalDensity.current.fontScale))
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .height(maxOf(maxHeight, 520.dp * fontScale))
             ) {
-                CalculatorDisplay(state, onAction, Modifier.weight(2f))
-                CalculatorKeypad(
-                    selectedOperation = state.operation.takeIf { state.startsNewInput },
-                    onAction = onAction,
-                    modifier = Modifier.weight(5f).fillMaxWidth()
-                )
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.Bottom
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom)
+                    ) {
+                        history.forEachIndexed { index, calculation ->
+                            Text(
+                                text = calculation,
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f + index * 0.07f),
+                                fontSize = 16.sp,
+                                textAlign = TextAlign.End
+                            )
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (expression.isNotEmpty()) {
+                            Text(
+                                expression,
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 24.sp,
+                                maxLines = 1
+                            )
+                        }
+                        Text(
+                            text = when {
+                                state.hasError -> stringResource(R.string.calculation_error)
+                                expression.isNotEmpty() && state.operation == null -> "= ${formatNumber(state.input)}"
+                                else -> formatNumber(state.input)
+                            },
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            color = if (state.hasError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            fontSize = if (state.hasError || state.input.length > 12) 30.sp else 42.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                CalculatorKeypad(onAction, Modifier.fillMaxWidth().height(300.dp * fontScale).padding(top = 8.dp))
             }
         }
     }
 }
 
-@Composable
-private fun CalculatorDisplay(
-    state: CalculatorState,
-    onAction: (CalculatorAction) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(12.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.Bottom
-    ) {
-        Text(
-            text = state.operation?.let { "${state.operand} ${it.symbol}" }.orEmpty(),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            maxLines = 1
-        )
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            Text(
-                text = if (state.hasError) stringResource(R.string.calculation_error) else state.input,
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                fontSize = if (state.input.length > 10) 36.sp else 56.sp,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                color = if (state.hasError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-            )
-        }
-        TextButton(onClick = { onAction(CalculatorAction.Delete) }) {
-            Text(stringResource(R.string.delete_digit))
-        }
-    }
-}
-
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 320, heightDp = 620)
 @Composable
 private fun CalculatorPreview() {
     SimpleCalculatorTheme {
-        CalculatorContent(CalculatorState(), {})
+        CalculatorContent(
+            CalculatorState(input = "21250"),
+            "36,942−15,692",
+            listOf("6,664÷5+7\n= 1,339.8", "42×6\n= 252", "5,600−252\n= 5,348"),
+            {}
+        )
     }
 }
