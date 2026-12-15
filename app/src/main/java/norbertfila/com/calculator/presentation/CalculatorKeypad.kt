@@ -59,7 +59,7 @@ fun CalculatorKeypad(
             BasicKeypad(onAction, Modifier.weight(0.64f).fillMaxSize(), selectedOperation)
         }
     } else {
-        Column(modifier) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (advanced) {
                 ScientificKeypad(onAction, Modifier.fillMaxWidth().weight(3f), selectedOperation)
             }
@@ -77,7 +77,11 @@ private fun ScientificKeypad(
     val actions =
         ScientificFunction.entries.map { ApplyFunction(it) } +
             listOf(SelectOperation(Operation.Power), Percent)
-    Column(modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+    ) {
         actions.chunked(3).forEach { row ->
             Row(Modifier.weight(1f)) {
                 row.forEach { action ->

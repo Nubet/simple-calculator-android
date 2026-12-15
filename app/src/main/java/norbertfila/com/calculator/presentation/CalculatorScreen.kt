@@ -103,7 +103,37 @@ private fun CalculatorContent(
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val wide = maxWidth >= 600.dp && maxWidth > maxHeight
                     val rowHeight = 56.dp * fontScale.coerceIn(1f, 1.5f)
-                    if (wide) {
+                    val tablet = maxWidth >= 600.dp && maxHeight >= 400.dp
+                    if (tablet) {
+                        val tabletRowHeight = 72.dp * fontScale.coerceIn(1f, 1.5f)
+                        val contentHeight = tabletRowHeight * if (advanced && !wide) 8 else 5
+                        val panelHeight = minOf(maxHeight, contentHeight + 176.dp)
+                        Column(
+                            Modifier.widthIn(
+                                    max =
+                                        if (advanced) {
+                                            if (wide) 960.dp else 560.dp
+                                        } else 440.dp,
+                                )
+                                .fillMaxWidth()
+                                .height(panelHeight)
+                                .align(Alignment.Center),
+                        ) {
+                            CalculatorDisplay(
+                                state,
+                                Modifier.fillMaxWidth().height(160.dp).padding(vertical = 12.dp),
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            ScrollableKeypad(
+                                state,
+                                onAction,
+                                Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp),
+                                advanced,
+                                wide,
+                                contentHeight,
+                            )
+                        }
+                    } else if (wide) {
                         Row(
                             Modifier.fillMaxSize(),
                             horizontalArrangement = Arrangement.spacedBy(20.dp),
