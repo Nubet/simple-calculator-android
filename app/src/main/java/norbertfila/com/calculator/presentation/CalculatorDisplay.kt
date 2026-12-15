@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import norbertfila.com.R
@@ -31,6 +33,8 @@ internal fun CalculatorDisplay(state: CalculatorState, modifier: Modifier = Modi
     val result = resultText(state)
     val expressionScroll = rememberScrollState()
     val resultScroll = rememberScrollState()
+    val textMeasurer = rememberTextMeasurer()
+    val textStyle = LocalTextStyle.current
     LaunchedEffect(expression, expressionScroll.maxValue) {
         expressionScroll.scrollTo(expressionScroll.maxValue)
     }
@@ -40,6 +44,22 @@ internal fun CalculatorDisplay(state: CalculatorState, modifier: Modifier = Modi
 
     BoxWithConstraints(modifier) {
         val compact = maxHeight < 112.dp * LocalDensity.current.fontScale.coerceAtMost(1.5f)
+        val maximumFontSize = if (compact) 24f else 42f
+        val measuredWidth =
+            textMeasurer
+                .measure(
+                    result,
+                    style = textStyle.copy(fontSize = maximumFontSize.sp),
+                    softWrap = false,
+                    maxLines = 1,
+                )
+                .size
+                .width
+        val numberFontSize =
+            (maximumFontSize * (constraints.maxWidth - 1).coerceAtLeast(1) /
+                    measuredWidth.coerceAtLeast(1))
+                .coerceIn(20f, maximumFontSize)
+                .sp
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.End,
@@ -68,7 +88,7 @@ internal fun CalculatorDisplay(state: CalculatorState, modifier: Modifier = Modi
                 fontSize =
                     if (state.hasError) {
                         if (compact) 14.sp else 18.sp
-                    } else if (compact) 24.sp else 42.sp,
+                    } else numberFontSize,
                 maxLines =
                     if (state.hasError) {
                         if (compact) 2 else 3
